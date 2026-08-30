@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Crear link de agenda — CitaYa</title>
+  <meta name="description" content="Armá tu link de reservas. El paciente elige un hueco y te escribe por WhatsApp." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main>
+    <p class="kicker">CitaYa · self-serve</p>
+    <h1>Tu link de agenda en 2 minutos</h1>
+    <p class="lead">El paciente abre el link, elige hora y te manda WhatsApp con el hueco ya escrito. Vos confirmás. No hay visita comercial ni bot de Google Calendar.</p>
+    <p><a href="index.html">← Precio y qué es</a></p>
+
+    <form id="alta" class="card">
+      <label>Nombre del consultorio
+        <input name="n" required maxlength="80" placeholder="Ej. Estetic Dent" />
+      </label>
+      <label>WhatsApp (Bolivia, 8 dígitos o con 591)
+        <input name="w" required inputmode="tel" placeholder="76337570" />
+      </label>
+      <label>Minutos por cita
+        <select name="s">
+          <option value="30">30</option>
+          <option value="40" selected>40</option>
+          <option value="45">45</option>
+          <option value="60">60</option>
+        </select>
+      </label>
+      <p style="margin-top:16px;color:var(--ink);font-weight:600;">Días</p>
+      <div class="days" id="days"></div>
+      <p style="margin-top:16px;color:var(--ink);font-weight:600;">Horario</p>
+      <div class="row">
+        <label>Mañana desde
+          <input type="time" name="a0" value="09:00" />
+        </label>
+        <label>Mañana hasta
+          <input type="time" name="a1" value="12:00" />
+        </label>
+        <label>Tarde desde (vacío = no)
+          <input type="time" name="b0" value="15:00" />
+        </label>
+        <label>Tarde hasta
+          <input type="time" name="b1" value="18:00" />
+        </label>
+      </div>
+      <button class="btn" type="submit">Generar link</button>
+      <p class="err hidden" id="err"></p>
+    </form>
+
+    <div id="out" class="hidden">
+      <div class="card">
+        <p class="ok">Listo. Pegá este link en Instagram, Google o el estado de WhatsApp.</p>
+        <p class="linkbox" id="link"></p>
+        <p>
+          <button class="btn" type="button" id="copy">Copiar link</button>
+          <a class="btn ghost" id="open" href="#" target="_blank" rel="noopener">Abrir como paciente</a>
+        </p>
+        <p id="copied" class="ok hidden">Copiado.</p>
+      </div>
+      <div class="card">
+        <h2 style="margin-top:0;">Quitar la marca CitaYa</h2>
+        <p class="price">$<span id="prousd">19</span> una vez · Polar (tarjeta) o QR Bolivia</p>
+        <p>El link gratis lleva pie “Hecho con CitaYa”. Pro lo saca. El producto funciona igual.</p>
+        <p>
+          <a class="btn" id="pay" href="#">Pagar Pro</a>
+        </p>
+        <p id="payhint"></p>
+      </div>
+    </div>
+  </main>
+  <script src="config.js"></script>
+  <script src="citaya.js"></script>
+  <script>
+    (function () {
+      var pay = window.CITAYA_PAY || {};
+      document.getElementById("prousd").textContent = pay.proUsd || 19;
+      var daysEl = document.getElementById("days");
+      CitaYa.DAYS.forEach(function (d) {
+        var lab = document.createElement("label");
+        var chk = document.createElement("input");
+        chk.type = "checkbox";
+        chk.value = String(d.i);
+        chk.checked = d.i >= 1 && d.i <= 5;
+        lab.appendChild(chk);
+        lab.appendChild(document.createTextNode(" " + d.l));
+        daysEl.appendChild(lab);
+      });
+      if (location.search.indexOf("paid=1") !== -1 || location.hash === "#pro") {
+        CitaYa.setPro();
+      }
+      document.getElementById("alta").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var err = document.getElementById("err");
+        err.classList.add("hidden");
+        var f = e.target;
+        var days = [];
+        daysEl.querySelectorAll("input:checked").forEach(function (c) {
+          days.push(Number(c.value));
+        });
+        if (!days.length) {
+          err.textContent = "Marcá al menos un día.";
+          err.classList.remove("hidden");
+          return;
+        }
+        var phone = CitaYa.normalizePhone(f.w.value);
+        if (phone.length < 11) {
+          err.textContent = "WhatsApp inválido. Usá 8 dígitos o 591 + número.";
+          err.classList.remove("hidden");
+          return;
+        }
+        var cfg = {
+          v: 1,
+          n: f.n.value.trim(),
+          w: phone,
+          s: Number(f.s.value),
+          d: days,
+          a: [f.a0.value, f.a1.value],
+          p: CitaYa.isPro() ? 1 : 0,
+        };
+        if (f.b0.value && f.b1.value) cfg.b = [f.b0.value, f.b1.value];
+        var hash = CitaYa.encodeConfig(cfg);
+        var url = new URL("r.html", location.href);
+        url.hash = hash;
+        var href = url.toString();
+        document.getElementById("link").textContent = href;
+        document.getElementById("open").href = href;
+        document.getElementById("out").classList.remove("hidden");
+        var payA = document.getElementById("pay");
+        payA.href = CitaYa.payHref();
+        var hint = document.getElementById("payhint");
+        hint.textContent = pay.polarCheckout
+          ? "Checkout Polar (tarjeta)."
+          : "Todavía no hay checkout Polar. El botón abre un mail a " +
+            (pay.email || "") +
+            " para pagar Pro $19 (QR Bolivia o Polar cuando esté). El link gratis ya funciona.";
+        document.getElementById("out").scrollIntoView({ behavior: "smooth" });
+      });
+      document.getElementById("copy").addEventListener("click", function () {
+        var href = document.getElementById("link").textContent;
+        CitaYa.copyText(href).then(function () {
+          document.getElementById("copied").classList.remove("hidden");
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

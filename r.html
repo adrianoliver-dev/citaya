@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Reservar cita — CitaYa</title>
+  <meta name="description" content="Elegí un hueco y pedí la cita por WhatsApp." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="bar">
+    <strong id="title">Cargando agenda…</strong>
+    <span id="sub">El consultorio confirma por WhatsApp</span>
+  </header>
+  <div class="wrap">
+    <div id="bad" class="card hidden">
+      <p>Este link no tiene una agenda. El consultorio la arma acá:</p>
+      <p><a class="btn" href="alta.html">Crear mi link CitaYa</a></p>
+    </div>
+    <div id="demo" class="card hidden">
+      <p><strong>Demo.</strong> Los huecos son de ejemplo. WhatsApp no se abre. Para el tuyo de verdad: <a href="alta.html">crear link</a>.</p>
+    </div>
+    <form id="book" class="card hidden">
+      <label>Tu nombre
+        <input name="patient" required maxlength="80" placeholder="Nombre y apellido" />
+      </label>
+      <label>Qué necesitás
+        <select name="kind">
+          <option>Evaluación</option>
+          <option>Limpieza</option>
+          <option>Seguimiento</option>
+          <option>Otro</option>
+        </select>
+      </label>
+      <p style="margin-top:16px;color:var(--ink);font-weight:600;">Huecos (14 días)</p>
+      <div class="slots" id="slots"></div>
+      <p class="err hidden" id="err"></p>
+      <button class="btn" type="submit" id="go">Pedir por WhatsApp</button>
+    </form>
+    <p class="mark" id="mark"></p>
+  </div>
+  <script src="citaya.js"></script>
+  <script>
+    (function () {
+      var hash = location.hash.replace(/^#/, "");
+      var demo = hash === "demo";
+      var cfg = demo
+        ? { v: 1, n: "Consultorio demo CitaYa", w: "59170000000", s: 40, d: [1, 2, 3, 4, 5], a: ["09:00", "12:00"], b: ["15:00", "18:00"], p: 1 }
+        : CitaYa.decodeConfig(hash);
+      if (!cfg) {
+        document.getElementById("title").textContent = "Agenda no encontrada";
+        document.getElementById("bad").classList.remove("hidden");
+        return;
+      }
+      document.title = "Reservar — " + cfg.n;
+      document.getElementById("title").textContent = cfg.n;
+      if (demo) document.getElementById("demo").classList.remove("hidden");
+      var slots = CitaYa.buildSlots(cfg, new Date(), 14);
+      var box = document.getElementById("slots");
+      var chosen = null;
+      if (!slots.length) {
+        box.innerHTML = "<p>No hay huecos en los próximos 14 días. Escribile al consultorio por WhatsApp.</p>";
+      } else {
+        var lastDay = "";
+        slots.forEach(function (s) {
+          if (s.dayLabel !== lastDay) {
+            var h = document.createElement("p");
+            h.style.cssText = "flex-basis:100%;margin:12px 0 4px;color:var(--ink);font-weight:600;";
+            h.textContent = s.dayLabel;
+            box.appendChild(h);
+            lastDay = s.dayLabel;
+          }
+          var b = document.createElement("button");
+          b.type = "button";
+          b.textContent = s.hora;
+          b.addEventListener("click", function () {
+            chosen = s;
+            box.querySelectorAll("button").forEach(function (x) { x.classList.remove("on"); });
+            b.classList.add("on");
+          });
+          box.appendChild(b);
+        });
+      }
+      document.getElementById("book").classList.remove("hidden");
+      if (!cfg.p) {
+        document.getElementById("mark").innerHTML =
+          'Hecho con <a href="index.html">CitaYa</a> — link de agenda por WhatsApp.';
+      }
+      document.getElementById("book").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var err = document.getElementById("err");
+        err.classList.add("hidden");
+        if (demo) {
+          err.textContent = "Esto es un demo. Creá tu link para recibir WhatsApp de verdad.";
+          err.classList.remove("hidden");
+          return;
+        }
+        if (!chosen) {
+          err.textContent = "Elegí un horario.";
+          err.classList.remove("hidden");
+          return;
+        }
+        var patient = e.target.patient.value;
+        var kind = e.target.kind.value;
+        var text = CitaYa.bookingMessage(cfg, chosen, patient, kind);
+        location.href = CitaYa.waUrl(cfg.w, text);
+      });
+    })();
+  </script>
+</body>
+</html>
