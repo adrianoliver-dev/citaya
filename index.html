@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CitaYa — WhatsApp que agenda citas</title>
+  <meta name="description" content="Para odontólogos, estética y consultorios en Santa Cruz. El WhatsApp anota la cita en tu calendario y recuerda al paciente. Precio fijo." />
+  <style>
+    :root {
+      --bg: #f6f4ef;
+      --ink: #1c1917;
+      --muted: #57534e;
+      --line: #d6d3d1;
+      --card: #fff;
+      --accent: #0f766e;
+      --accent-ink: #fff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+    main { max-width: 720px; margin: 0 auto; padding: 48px 20px 80px; }
+    h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 12px; }
+    h2 { font-size: 1.15rem; margin: 40px 0 12px; }
+    p { margin: 0 0 12px; color: var(--muted); }
+    .lead { font-size: 1.15rem; color: var(--ink); }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 20px;
+      margin: 16px 0;
+    }
+    .price { font-size: 1.35rem; color: var(--ink); font-weight: 650; }
+    a.btn {
+      display: inline-block;
+      background: var(--accent);
+      color: var(--accent-ink);
+      text-decoration: none;
+      padding: 12px 18px;
+      border-radius: 6px;
+      font-weight: 600;
+      margin-top: 8px;
+    }
+    a.btn.ghost {
+      background: transparent;
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      margin-left: 8px;
+    }
+    ul { color: var(--muted); padding-left: 1.2rem; }
+    footer { margin-top: 48px; font-size: 0.85rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <main>
+    <p style="letter-spacing: 0.04em; text-transform: uppercase; font-size: 0.75rem; color: var(--accent); font-weight: 650;">Santa Cruz · consultorios</p>
+    <h1>Tu WhatsApp agenda la cita. Vos atendés.</h1>
+    <p class="lead">Para odontología, estética y consultorios chicos. El paciente escribe, elige un hueco real de tu Google Calendar y recibe recordatorio 48 h y 2 h antes. No es un chatbot de preguntas.</p>
+
+    <p>
+      <a class="btn" href="mailto:adrianoliver.dev@gmail.com?subject=Demo%20CitaYa%208%20min&body=Quiero%20la%20demo%20de%208%20minutos.%20Consultorio%20en%3A%20">Pedir demo de 8 minutos</a>
+      <a class="btn ghost" href="demo.html">Ver tablero de ejemplo</a>
+    </p>
+
+    <h2>Qué pasa cuando alguien te escribe</h2>
+    <div class="card">
+      <ol>
+        <li>Pregunta qué necesita y cuándo puede.</li>
+        <li>Ofrece dos horarios que <strong>vos</strong> tenés libres.</li>
+        <li>Anota en Google Calendar.</li>
+        <li>Recuerda al paciente. Si pide algo raro, te pasa el chat.</li>
+      </ol>
+    </div>
+
+    <h2>Precio (Santa Cruz)</h2>
+    <div class="card">
+      <p class="price">Setup $600–1.200 · luego $120–220 / mes</p>
+      <p>50% al firmar. Listo en 10–15 días. El mensual cubre el bot, el tablero y un tope de mensajes de WhatsApp; el excedente se factura. No hay “prueba de 3 meses gratis”.</p>
+    </div>
+
+    <h2>Qué no es</h2>
+    <ul>
+      <li>No diagnostica ni indica tratamiento.</li>
+      <li>No reemplaza a WhatsApp Business: lo conecta a tu agenda de verdad.</li>
+      <li>No es un ERP ni facturación SIN.</li>
+    </ul>
+
+    <h2>Cómo empezamos</h2>
+    <p>Una visita o videollamada de 8 minutos con tu teléfono. Si no hay dolor de sillas vacías, no seguimos.</p>
+
+    <footer>
+      CitaYa · Adriver · <a href="mailto:adrianoliver.dev@gmail.com">adrianoliver.dev@gmail.com</a>. Santa Cruz. Hosting: GitHub Pages.
+    </footer>
+  </main>
+</body>
+</html>
